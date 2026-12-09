@@ -1,6 +1,6 @@
 # Release Notes
 
-## v0.9.0 release candidate
+## v0.9.0
 
 - Hosts can share a FIFO generation queue across model requests, change its capacity, and cancel waiting callers. In-flight transport retains its slot until it actually ends.
 - Stack and LLMAgent use version 0.9.0. This change adds no database migrations. Hosts that already own a Django app named `cognition` must keep that app first on their game import path.

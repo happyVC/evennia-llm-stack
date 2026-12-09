@@ -5,13 +5,7 @@ automation. It installs a Django app named `crawlerbrain` and provides utility
 scoring, needs, ActionSpec registration, pinned directives, safe command
 execution, and builder-facing inspection commands.
 
-The component was promoted from `tools/evennia_player_agent/crawlerbrain_backup`.
-The backup remains a MiniMUD overlay restore artifact; this directory is the
-standalone package shape for reuse and publishing.
-
-CrawlerBrain does not require `evennia-player-agent`. The optional agent overlay
-only teaches the external player agent how to issue the normal `crawler/...`
-commands over Telnet.
+Telnet clients can use the same `crawler/...` commands as in-game builders.
 
 ## Install Into An Evennia Game
 
@@ -92,9 +86,9 @@ The built-in package action module is:
 ```
 
 `examples/activity_crawler_actions.py` and
-`examples/world_llm_mmorpg_actions.py` are MiniMUD integration examples copied
-from the backup. They are useful templates, but they expect the target game to
-provide the matching `activity` and world-demo modules.
+`examples/world_llm_mmorpg_actions.py` show how to register actions supplied by
+a host game. To use either example, provide the corresponding `activity` or
+world-demo modules in your game.
 
 ## In-Game Facade
 

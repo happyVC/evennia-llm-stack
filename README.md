@@ -1,6 +1,6 @@
 # Evennia LLM Stack
 
-本仓公开的是 **v0.9.0 发行候选**。八个组件的自有代码由 happyVC 按 [MIT](LICENSE) 授权。安装入口为 `install-llm-stack.cmd`。
+**[v0.9.0 正式版](https://github.com/happyVC/evennia-llm-stack/releases/tag/v0.9.0)** 提供源码包和八个组件的 wheel。Windows 用户可解压源码包，运行 `install-llm-stack.cmd`。八个组件的自有代码由 happyVC 按 [MIT](LICENSE) 授权。
 
 > 面向 Evennia 的模块化 AI NPC 运行时：把可追踪上下文、持久记忆与世界书、低成本自主 NPC、世界活动，以及按需触发的 LLM 角色扮演连接成一套可安装的组件栈。
 
@@ -373,7 +373,7 @@ RP_SCHEDULER_MAX_STARTS_PER_PUMP = 2
 在 Stack 仓库根目录，可对一个已提交的版本运行组件回归、安装器检查，并生成源码 ZIP、组件 wheels、验证摘要和 SHA-256。需要 Git，以及已安装 Evennia、pip、wheel 和 setuptools（77.0.3 或更新）的 Python 环境。输出目录按版本分开保存。
 
 ```powershell
-python tools/prepare_release.py --ref HEAD --output dist/v0.9.0-rc.1
+python tools/prepare_release.py --ref v0.9.0 --output dist/v0.9.0
 ```
 
 在目标游戏目录运行：
