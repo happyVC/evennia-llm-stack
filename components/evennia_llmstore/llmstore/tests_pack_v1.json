@@ -1,0 +1,32 @@
+{
+  "schema": "llmstore.pack.v1",
+  "module": "example_world",
+  "language": "zh-CN",
+  "entries": [
+    {
+      "id": "example.room.secret.fixture",
+      "type": "location_lore",
+      "title": "Imported title",
+      "prompt": "Imported prompt.",
+      "summary": "Imported summary.",
+      "tags": {
+        "triggers": ["secret"],
+        "secondary": ["room"],
+        "scope": "global"
+      },
+      "activation": {
+        "mode": "any",
+        "always_on": false
+      },
+      "placement": {
+        "slot": "lore_block",
+        "priority": 5,
+        "importance": 6
+      },
+      "source": {
+        "type": "imported",
+        "confidence": 1.0
+      }
+    }
+  ]
+}

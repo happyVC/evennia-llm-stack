@@ -1,0 +1,29 @@
+[project]
+license = "MIT"
+license-files = ["LICENSE"]
+name = "evennia-llm-stack"
+version = "0.9.0"
+description = "One-command installer and aggregate cmdset for the reusable Evennia LLM stack."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "evennia>=4.0",
+    "evennia-agency>=0.3.0",
+    "evennia-activity>=0.2.0",
+    "evennia-crawlerbrain>=0.2.1",
+    "evennia-llmagent>=0.9.0",
+    "evennia-llmstore>=0.4.0",
+    "evennia-cognition>=0.1.0",
+    "evennia-limbic>=0.1.0",
+]
+
+[project.scripts]
+evennia-llm-stack-install = "evennia_llm_stack.installer:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["evennia_llm_stack*"]
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"

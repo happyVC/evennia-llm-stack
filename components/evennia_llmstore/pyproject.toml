@@ -1,0 +1,23 @@
+[project]
+license = "MIT"
+license-files = ["LICENSE"]
+name = "evennia-llmstore"
+version = "0.4.0"
+description = "Reusable Evennia LLM context, lore, and memory store component."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "evennia>=4.0",
+    "evennia-activity>=0.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["llmstore*"]
+
+[tool.pytest.ini_options]
+testpaths = ["llmstore"]
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"

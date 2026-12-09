@@ -1,0 +1,22 @@
+[project]
+license = "MIT"
+license-files = ["LICENSE"]
+name = "evennia-activity"
+version = "0.2.0"
+description = "Reusable Evennia activity clock, delayed activity, and event component."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "evennia>=4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["activity*"]
+
+[tool.pytest.ini_options]
+testpaths = ["activity"]
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"

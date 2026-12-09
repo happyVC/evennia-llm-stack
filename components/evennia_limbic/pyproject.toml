@@ -1,0 +1,17 @@
+[project]
+license = "MIT"
+license-files = ["LICENSE"]
+name = "evennia-limbic"
+version = "0.1.0"
+description = "Database-independent, host-configured decision and affect primitives for Evennia games."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["limbic*"]
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"

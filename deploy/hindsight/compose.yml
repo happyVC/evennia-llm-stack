@@ -1,0 +1,35 @@
+name: llmstack-hindsight
+
+services:
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:0.8.6
+    container_name: llmstack-hindsight
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9999:9999"
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: "${HINDSIGHT_API_LLM_PROVIDER:-lmstudio}"
+      HINDSIGHT_API_LLM_BASE_URL: "${HINDSIGHT_API_LLM_BASE_URL:-http://host.docker.internal:1234/v1}"
+      HINDSIGHT_API_LLM_MODEL: "${HINDSIGHT_API_LLM_MODEL:?Set HINDSIGHT_API_LLM_MODEL in .env}"
+      HINDSIGHT_API_LLM_API_KEY: "${HINDSIGHT_API_LLM_API_KEY:-}"
+      HINDSIGHT_API_LLM_MAX_CONCURRENT: "${HINDSIGHT_API_LLM_MAX_CONCURRENT:-1}"
+      HINDSIGHT_API_LLM_TIMEOUT: "${HINDSIGHT_API_LLM_TIMEOUT:-300}"
+      HINDSIGHT_API_WORKER_ID: "${HINDSIGHT_API_WORKER_ID:-llmstack-hindsight}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - hindsight-data:/home/hindsight/.pg0
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/health', timeout=3).read()"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+
+volumes:
+  hindsight-data:

@@ -1,0 +1,26 @@
+[project]
+license = "MIT"
+license-files = ["LICENSE"]
+name = "evennia-agency"
+version = "0.3.0"
+description = "Persistent long-horizon motive and goal loop for Evennia LLM NPCs."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "evennia>=4.0",
+    "evennia-activity>=0.2.0",
+    "evennia-crawlerbrain>=0.2.1",
+    "evennia-llmagent>=0.7.0",
+    "evennia-llmstore>=0.3.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agency*"]
+
+[tool.pytest.ini_options]
+testpaths = ["agency"]
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
