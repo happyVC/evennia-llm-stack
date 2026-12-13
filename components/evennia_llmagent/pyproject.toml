@@ -2,7 +2,7 @@
 license = "MIT"
 license-files = ["LICENSE"]
 name = "evennia-llmagent"
-version = "0.9.1rc1"
+version = "0.9.1"
 description = "Reusable Evennia server-side LLM NPC intent component."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"

@@ -2,7 +2,7 @@
 license = "MIT"
 license-files = ["LICENSE"]
 name = "evennia-llm-stack"
-version = "0.9.1rc1"
+version = "0.9.1"
 description = "One-command installer and aggregate cmdset for the reusable Evennia LLM stack."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
@@ -11,7 +11,7 @@ dependencies = [
     "evennia-agency>=0.3.0",
     "evennia-activity>=0.2.0",
     "evennia-crawlerbrain>=0.2.1",
-    "evennia-llmagent>=0.9.1rc1",
+    "evennia-llmagent>=0.9.1",
     "evennia-llmstore>=0.4.0",
     "evennia-cognition>=0.1.0",
     "evennia-limbic>=0.1.0",

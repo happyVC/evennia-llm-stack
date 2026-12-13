@@ -2,7 +2,7 @@
 
 > 如果你要从空环境开始安装、配置和使用整套插件，请先阅读仓库的 [`docs/USER_MANUAL.zh-CN.md`](../../docs/USER_MANUAL.zh-CN.md)。本文保留为组件边界、上下文选择算法和扩展示例的开发参考。
 
-> 当前聚合版本为 `0.9.1rc1`。统一模型注册表、Agency、Scene Authority 与
+> 当前聚合版本为 `0.9.1`。统一模型注册表、Agency、Scene Authority 与
 > Hindsight Edge Memory 的发布边界分别见仓库 `docs/` 下的架构和版本文档。
 
 v0.7.0 安装器只接入中性 Stack 能力，不会自动执行模型注册表 Bootstrap，

@@ -1,8 +1,8 @@
 # Evennia LLM Stack
 
-当前源码为 **v0.9.1-rc.1 候选版**。需要为个别 OpenAI 兼容服务关闭 HTTP 连接复用时，请参阅下方的[连接设置](#按服务设置连接复用)。
+**[v0.9.1 正式版](https://github.com/happyVC/evennia-llm-stack/releases/tag/v0.9.1)** 提供源码包和八个组件的 wheel。需要为个别 OpenAI 兼容服务关闭 HTTP 连接复用时，请参阅[连接设置](#按服务设置连接复用)。
 
-**[v0.9.0 正式版](https://github.com/happyVC/evennia-llm-stack/releases/tag/v0.9.0)** 提供源码包和八个组件的 wheel。Windows 用户可解压源码包，运行 `install-llm-stack.cmd`。八个组件的自有代码由 happyVC 按 [MIT](LICENSE) 授权。
+Windows 用户可解压源码包，运行 `install-llm-stack.cmd`。八个组件的自有代码由 happyVC 按 [MIT](LICENSE) 授权。
 
 > 面向 Evennia 的模块化 AI NPC 运行时：把可追踪上下文、持久记忆与世界书、低成本自主 NPC、世界活动，以及按需触发的 LLM 角色扮演连接成一套可安装的组件栈。
 
@@ -54,7 +54,7 @@ flowchart LR
 
 ## 组件
 
-当前总栈版本为 **`0.9.1rc1`**。宿主可以通过 `llmagent.generation_queue.GenerationQueue` 为模型请求设置共享并发数和先进先出队列。队列会等待实际传输结束后才释放已取消请求占用的名额。
+当前总栈版本为 **`0.9.1`**。宿主可以通过 `llmagent.generation_queue.GenerationQueue` 为模型请求设置共享并发数和先进先出队列。队列会等待实际传输结束后才释放已取消请求占用的名额。
 
 happyVC 持权的 Stack 组件按 [MIT](LICENSE) 授权，依赖遵循各自的条款。
 
@@ -64,12 +64,12 @@ happyVC 持权的 Stack 组件按 [MIT](LICENSE) 授权，依赖遵循各自的�
 
 | 包目录 | Python 包 / Django app | 当前版本 | 职责 |
 | --- | --- | ---: | --- |
-| `components/evennia_llm_stack` | `evennia-llm-stack` / 无 | `0.9.1rc1` | 安装器、设置接线、聚合 `LLMStackCmdSet` |
+| `components/evennia_llm_stack` | `evennia-llm-stack` / 无 | `0.9.1` | 安装器、设置接线、聚合 `LLMStackCmdSet` |
 | `components/evennia_agency` | `evennia-agency` / `agency` | `0.3.0` | Motive、单一当前 Goal、异步尝试、Scene 结果与边缘记忆注入 |
 | `components/evennia_llmstore` | `evennia-llmstore` / `llmstore` | `0.4.0` | 整条目上下文、只读检索、记忆、世界书与原 Blueprint |
 | `components/evennia_activity` | `evennia-activity` / `activity` | `0.2.0` | 世界时钟、延迟活动、活动事件 |
 | `components/evennia_crawlerbrain` | `evennia-crawlerbrain` / `crawlerbrain` | `0.2.1` | easyNPC utility AI、需求与行动评分、安全行动注册表、类型化执行器 |
-| `components/evennia_llmagent` | `evennia-llmagent` / `llmagent` | `0.9.1rc1` | 统一模型注册表、宿主提案、请求诊断、LLMNPC、Scene Authority、Edge Memory 与持久会话 |
+| `components/evennia_llmagent` | `evennia-llmagent` / `llmagent` | `0.9.1` | 统一模型注册表、宿主提案、请求诊断、LLMNPC、Scene Authority、Edge Memory 与持久会话 |
 | `components/evennia_cognition` | `evennia-cognition` / `cognition`（可选） | `0.1.0` | 有证据的计划、经历整理、反思和版本化 Plan |
 | `components/evennia_limbic` | `evennia-limbic` / 无 | `0.1.0` | 宿主规则驱动的纯 Python 心理评分与情绪衰减 |
 
@@ -387,7 +387,7 @@ LLMAGENT_HTTP_CLOSE_BASE_URLS = ("http://127.0.0.1:8081/v1",)
 在 Stack 仓库根目录，可对一个已提交的版本运行组件回归、安装器检查，并生成源码 ZIP、组件 wheels、验证摘要和 SHA-256。需要 Git，以及已安装 Evennia、pip、wheel 和 setuptools（77.0.3 或更新）的 Python 环境。输出目录按版本分开保存。
 
 ```powershell
-python tools/prepare_release.py --ref HEAD --output dist/v0.9.1-rc.1
+python tools/prepare_release.py --ref v0.9.1 --output dist/v0.9.1
 ```
 
 在目标游戏目录运行：
