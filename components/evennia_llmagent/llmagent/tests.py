@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.test import override_settings
 from evennia.utils.create import create_object as _create_object
 from evennia.utils.test_resources import EvenniaCommandTest, EvenniaTest
@@ -12,7 +13,7 @@ from twisted.python.failure import Failure
 from activity.models import ActivityEvent, ActiveActivity
 from crawlerbrain.models import EasyNPCProfile
 from crawlerbrain.tools import tools as crawler_tools
-from llmagent.client import LLMProviderConfig, OpenAICompatibleClient
+from llmagent.client import LLMProviderConfig, LLMAgentTransportError, OpenAICompatibleClient
 from llmagent.commands import CmdLLMNPC, CmdSayTo
 from llmagent.dispatcher import (
     LLMAgentBusyError,
@@ -206,6 +207,52 @@ class LLMAgentProtocolTests(EvenniaTest):
 
 
 class LLMAgentClientTests(EvenniaTest):
+    @override_settings(LLMAGENT_HTTP_CLOSE_BASE_URLS=["https://api.example.test/v1/"])
+    def test_connection_policy_is_per_base_url_and_does_not_change_payload(self):
+        pooled = FakeAgent([SimpleNamespace(code=200)] * 2)
+        closing = FakeAgent([SimpleNamespace(code=200)] * 2)
+        body = b'{"choices":[{"message":{"content":"ok"}}]}'
+        with patch("llmagent.client.Agent", side_effect=[pooled, closing]) as factory:
+            client = OpenAICompatibleClient(clock=task.Clock())
+        self.assertTrue(factory.call_args_list[0].kwargs["pool"].persistent)
+        self.assertFalse(factory.call_args_list[1].kwargs["pool"].persistent)
+        with patch("llmagent.client.readBody", side_effect=lambda _: defer.succeed(body)):
+            for url in ("https://api.example.test/v1", "https://api.example.test/v10",
+                        "https://api.example.test/v1/", "https://other.example.test/v1"):
+                config = LLMProviderConfig(base_url=url, model="fixture", response_format="json_object")
+                self.assertEqual(resolved(client.complete_with_config(config, "hello", system="test")), "ok")
+        self.assertEqual([r["url"] for r in closing.requests],
+                         [b"https://api.example.test/v1/chat/completions"] * 2)
+        self.assertEqual([r["url"] for r in pooled.requests],
+                         [b"https://api.example.test/v10/chat/completions",
+                          b"https://other.example.test/v1/chat/completions"])
+        self.assertEqual(closing.requests[0]["payload"], pooled.requests[0]["payload"])
+
+    @override_settings(LLMAGENT_HTTP_CLOSE_BASE_URLS=["https://api.example.test/v1"])
+    def test_injected_agent_keeps_ownership_and_transport_failure_is_not_replayed(self):
+        agent = FakeAgent([])
+        with patch("llmagent.client.Agent") as factory, patch.object(
+            agent, "request", return_value=defer.fail(ConnectionError("connection closed"))
+        ) as request:
+            client = OpenAICompatibleClient(agent=agent, clock=task.Clock())
+            with self.assertRaises(LLMAgentTransportError):
+                resolved(client.complete_resolved(_fake_resolved(), "prompt"))
+        factory.assert_not_called()
+        request.assert_called_once()
+
+    @override_settings(LLMAGENT_HTTP_CLOSE_BASE_URLS=())
+    def test_default_uses_only_the_persistent_pool(self):
+        with patch("llmagent.client.Agent") as factory:
+            client = OpenAICompatibleClient(clock=task.Clock())
+        factory.assert_called_once_with(client.reactor, pool=client._conn_pool)
+        self.assertTrue(client._conn_pool.persistent)
+
+    def test_invalid_close_url_collections_fail_at_client_creation(self):
+        for invalid in ("https://api.example.test/v1", [""], [None], ["/"]):
+            with self.subTest(urls=invalid), override_settings(LLMAGENT_HTTP_CLOSE_BASE_URLS=invalid):
+                with self.assertRaises(ImproperlyConfigured):
+                    OpenAICompatibleClient(clock=task.Clock())
+
     def test_client_posts_non_blocking_json_object_request(self):
         clock = task.Clock()
         agent = FakeAgent([SimpleNamespace(code=200)])

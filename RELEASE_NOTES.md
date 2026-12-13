@@ -1,5 +1,11 @@
 # Release Notes
 
+## v0.9.1-rc.1
+
+- Hosts can opt out of HTTP connection reuse for individual OpenAI-compatible base URLs with the Django setting `LLMAGENT_HTTP_CLOSE_BASE_URLS`. This helps with servers that disconnect between consecutive requests. Other URLs keep the existing connection pool.
+- The built-in transport sends each matching request over a nonpersistent connection. Injected agents retain their transport policy. The change adds no retries and preserves request bodies, timeouts, output contracts and queue limits.
+- Stack and LLMAgent use Python package version `0.9.1rc1`. No database migrations are required.
+
 ## v0.9.0
 
 - Hosts can share a FIFO generation queue across model requests, change its capacity, and cancel waiting callers. In-flight transport retains its slot until it actually ends.

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from twisted.internet import defer, protocol, reactor
 from twisted.web.client import Agent, HTTPConnectionPool, readBody
 from twisted.web.http_headers import Headers
@@ -66,13 +67,33 @@ class _BytesProducer:
         pass
 
 
+def _close_base_urls() -> frozenset[str]:
+    """Match the exact prefix used for chat/completions, including the API path."""
+    if not settings.configured:
+        return frozenset()
+    urls = getattr(settings, "LLMAGENT_HTTP_CLOSE_BASE_URLS", ())
+    if not isinstance(urls, (list, tuple, set, frozenset)) or any(
+        not isinstance(url, str) or not url.strip().rstrip("/") for url in urls
+    ):
+        raise ImproperlyConfigured(
+            "LLMAGENT_HTTP_CLOSE_BASE_URLS must be a collection of non-empty base URL strings."
+        )
+    return frozenset(url.strip().rstrip("/") for url in urls)
+
+
 class OpenAICompatibleClient:
     """Non-blocking OpenAI-compatible chat client for LLMNPC intent selection."""
 
     def __init__(self, *, agent=None, clock=None):
         self.reactor = clock or reactor
         self._conn_pool = HTTPConnectionPool(self.reactor)
-        self.agent = agent or Agent(self.reactor, pool=self._conn_pool)
+        self.agent = agent if agent is not None else Agent(self.reactor, pool=self._conn_pool)
+        # An injected agent owns transport policy. Never bypass it for a matching URL.
+        self._close_urls = _close_base_urls() if agent is None else frozenset()
+        if self._close_urls:
+            self._close_agent = Agent(
+                self.reactor, pool=HTTPConnectionPool(self.reactor, persistent=False)
+            )
 
     def complete_resolved(self, config, prompt: str, *, system: str | None = None):
         """Run one request from an immutable registry resolution snapshot."""
@@ -194,9 +215,11 @@ class OpenAICompatibleClient:
         headers = {b"Content-Type": [b"application/json"]}
         if config.api_key:
             headers[b"Authorization"] = [f"Bearer {config.api_key}".encode("utf-8")]
-        request = self.agent.request(
+        base_url = config.base_url.rstrip("/")
+        agent = self._close_agent if base_url in self._close_urls else self.agent
+        request = agent.request(
             b"POST",
-            (config.base_url.rstrip("/") + "/chat/completions").encode("utf-8"),
+            (base_url + "/chat/completions").encode("utf-8"),
             Headers(headers),
             _BytesProducer(body),
         )
